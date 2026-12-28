@@ -25,7 +25,7 @@ const RULES = `<details><summary>Zasady</summary><ol>
 <li><b>Etap 1.</b> Każdy dostaje dwa pytania i ma trzy szanse. Błąd zabiera jedną. Od 7 graczy dwa błędy oznaczają odpadnięcie.</li>
 <li><b>Etap 2.</b> Kto odpowie dobrze, wyznacza następną osobę. Gracie, aż zostaną trzy. Przy 2 lub 3 graczach ten etap się pomija.</li>
 <li><b>Finał.</b> Znowu trzy szanse. Do pytania zgłasza się, kto pierwszy, a po dobrej odpowiedzi wyznacza innych albo bierze pytanie na siebie. Zwykła odpowiedź daje 10 punktów, wzięta na siebie 20, a każda zachowana szansa 1.</li></ol>
-<p class="soft small">Literówki i brak polskich znaków nie przeszkadzają. Przy osobach wystarczy nazwisko.</p></details>`;
+<p class="soft small">Literówki i brak polskich znaków nie przeszkadzają. Gdy aplikacja odrzuci odpowiedź, zegar staje, a zakładający pokój może ją uznać. Przy osobach wystarczy nazwisko.</p></details>`;
 
 function home() {
   const code = linkCode();
@@ -146,6 +146,7 @@ function card() {
   return `${q}<p class="verdict ${l.ok ? 'ok' : ''}">${!l.who ? 'Nikt się nie zgłosił' : l.forced ? 'Uznane' : l.ok ? 'Dobrze' : l.given ? 'Źle' : 'Brak odpowiedzi'}</p>
   ${l.who ? `<p>${who}: ${l.given ? '„' + esc(l.given) + '”' : 'bez odpowiedzi'}${l.ok ? (s.stage === 3 ? `, +${s.mode === 'self' ? 20 : 10} punktów` : '') : ', traci szansę'}</p>` : ''}
   <p class="ans">${esc(label(s.q.a))}</p>
+  ${s.dl ? '' : `<p class="soft">Czas stoi, możecie to przegadać. ${boss() ? 'Ty decydujesz.' : 'Decyduje ' + name(bossId()) + '.'}</p>`}
   <div class="row">${l.who && !l.ok && l.given && boss() ? '<button data-act="accept">Uznaj odpowiedź</button>' : ''}${boss() ? '<button data-act="next">Dalej</button>' : ''}</div>
   ${room.report ? `<button class="link small" id="report" ${reported === s.v ? 'disabled' : ''}>${reported === s.v ? 'Zgłoszone' : 'Zgłoś błąd w pytaniu'}</button>` : ''}`;
 }
@@ -164,7 +165,7 @@ function render() {
   let html;
   if (s.phase === 'lobby') html = lobby();
   else if (s.phase === 'end') html = finish();
-  else html = `<div class="card"><div class="bar"><i></i></div><div>${card()}</div></div>${pods(s.phase === 'pick' && s.turn === room.id ? pickable(s) : [])}${!s.players[room.id] ? '<p class="note">Oglądasz tę grę. Do następnej możesz dołączyć.</p>' : ''}`;
+  else html = `<div class="card"><div class="bar">${s.dl ? '<i></i>' : ''}</div><div>${card()}</div></div>${pods(s.phase === 'pick' && s.turn === room.id ? pickable(s) : [])}${!s.players[room.id] ? '<p class="note">Oglądasz tę grę. Do następnej możesz dołączyć.</p>' : ''}`;
   html = `<div class="stack">${top}${linked ? '' : '<p class="note">Brak połączenia. Łączę ponownie…</p>'}${html}</div>`;
   if (html === drawn && $('#quit')) return;
   // Zmiana u innych graczy nie może skasować tego, co właśnie wpisujesz.

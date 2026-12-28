@@ -96,7 +96,9 @@ function ask(s, id, ctx) {
 }
 
 function reveal(s, given, ok, ctx) {
-  s.last = { who: s.turn, given, ok }; s.phase = 'reveal'; s.dl = ctx.now + (ok ? OK_SHOW : BAD_SHOW);
+  s.last = { who: s.turn, given, ok }; s.phase = 'reveal';
+  // Odrzuconą odpowiedź ekipa może przegadać, więc zegar stoi, aż ktoś wybierze „Uznaj” albo „Dalej”.
+  s.dl = ok ? ctx.now + OK_SHOW : given ? null : ctx.now + BAD_SHOW;
   return s;
 }
 

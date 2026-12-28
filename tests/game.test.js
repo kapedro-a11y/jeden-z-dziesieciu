@@ -42,6 +42,7 @@ const step = (s, ctx, skill, quit = 0) => {
   if (s.phase === 'ask' && Math.random() < .9) return go({ type: 'answer', id: s.turn, given: Math.random() < skill ? 'tak' : 'nie' });
   if (s.phase === 'buzz' && alive(s).length && Math.random() < .9) return go({ type: 'buzz', id: alive(s)[0] });
   if (s.phase === 'pick' && !s.players[s.turn].out && Math.random() < .9) return go({ type: 'pick', id: s.turn, who: pickable(s)[0] });
+  if (s.phase === 'reveal' && !s.dl) return go({ type: 'next' });
   return go({ type: 'timeout' });
 };
 
@@ -76,6 +77,8 @@ test('uznana odpowiedź nie zabiera szansy', () => {
   let { s, ctx } = setup(2);
   s = reduce(s, { type: 'next' }, ctx); const who = s.turn;
   s = reduce(s, { type: 'answer', id: who, given: 'taak' }, ctx); assert(!s.last.ok);
+  assert.equal(s.dl, null, 'zegar stoi przy odrzuconej odpowiedzi');
+  assert.equal(reduce(s, { type: 'timeout', v: s.v }, { ...ctx, now: 1e9 }), null);
   s = reduce(s, { type: 'accept', id: 'p0' }, ctx); s = reduce(s, { type: 'next' }, ctx);
   assert.equal(s.players[who].c, 3);
 });

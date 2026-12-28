@@ -93,7 +93,7 @@ export function trainingRoom(name, bots, cfg, deck, makeCtx, on) {
   function play() {
     clearTimeout(timer);
     const s = state, bot = s.turn?.startsWith('bot'), wait = (a, b) => a + Math.random() * (b - a), later = (a, ms) => { timer = setTimeout(() => act({ v: s.v, ...a }), ms); };
-    if (s.phase === 'ask' && bot) later({ type: 'answer', id: s.turn, given: Math.random() < .62 ? s.q.a[0].replace('~', '') : Math.random() < .5 ? '' : 'nie wiem' }, wait(1800, 4500));
+    if (s.phase === 'ask' && bot) later({ type: 'answer', id: s.turn, given: Math.random() < .62 ? s.q.a[0].replace('~', '') : '' }, wait(1800, 4500));
     if (s.phase === 'pick' && bot) { const c = pickable(s); later({ type: 'pick', id: s.turn, who: c[Math.floor(Math.random() * c.length)] }, wait(1200, 2500)); }
     if (s.phase === 'buzz') { const c = alive(s).filter(i => i !== 'me'); if (c.length) later({ type: 'buzz', id: c[Math.floor(Math.random() * c.length)] }, wait(4000, 9000)); }
   }
