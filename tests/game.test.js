@@ -14,7 +14,7 @@ test('sprawdzanie odpowiedzi', () => {
 });
 
 test('baza pytań', () => {
-  assert(BANK.length > 700);
+  assert(BANK.length > 1900);
   assert.equal(new Set(BANK.map(q => q.t)).size, BANK.length, 'powtórzone pytanie');
   for (const q of BANK) {
     assert(q.k && q.t && q.a.length && q.a.every(a => a.trim() && !a.includes('  ')), q.t);

@@ -1,6 +1,6 @@
 # 1 z 10
 
-Teleturniej dla 2–10 osób, każdy na swoim telefonie. Prawie 800 pytań, bez kont i bez reklam.
+Teleturniej dla 2–10 osób, każdy na swoim telefonie. Ponad 1900 pytań, bez kont i bez reklam.
 Projekt fanowski, niezwiązany z producentem programu.
 
 Gra jest już podłączona do Firebase. Instrukcja poniżej przyda się przy zakładaniu własnej kopii.
