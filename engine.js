@@ -17,6 +17,8 @@ export function reduce(old, a, ctx) {
   const s = structuredClone(old), me = s.players[a.id];
   // Akcje związane z konkretnym momentem gry muszą dotyczyć aktualnej wersji stanu.
   if (a.v !== undefined && a.v !== s.v) return null;
+  // W czasie przerwy można tylko wznowić grę albo wyjść.
+  if (s.paused && a.type !== 'resume' && a.type !== 'leave') return null;
   s.v++;
   switch (a.type) {
     case 'join':
@@ -32,7 +34,7 @@ export function reduce(old, a, ctx) {
       } else {
         if (me.left) return null;
         me.left = me.out = true;
-        if (s.turn === a.id && (s.phase === 'ask' || s.phase === 'pick')) s.dl = ctx.now;
+        if (s.turn === a.id && (s.phase === 'ask' || s.phase === 'pick')) { if (s.paused) s.paused.left = 0; else s.dl = ctx.now; }
       }
       if (s.host === a.id) s.host = s.order.find(i => !s.players[i]?.left) ?? null;
       return s;
@@ -64,6 +66,15 @@ export function reduce(old, a, ctx) {
       return s;
     case 'next': // pominięcie zasad albo przejście dalej przed czasem
       return s.phase === 'intro' || s.phase === 'reveal' ? advance(s, ctx) : null;
+    case 'pause':
+      if (s.phase === 'lobby' || s.phase === 'end') return null;
+      s.paused = { left: s.dl ? Math.max(0, s.dl - ctx.now) : null }; s.dl = null;
+      return s;
+    case 'resume': // wraca pozostały czas, ale nie mniej niż 3 sekundy
+      if (!s.paused) return null;
+      s.dl = s.paused.left === null ? null : ctx.now + Math.max(3000, s.paused.left);
+      delete s.paused;
+      return s;
     case 'timeout':
       return s.dl && ctx.now >= s.dl ? advance(s, ctx) : null;
     case 'again': {

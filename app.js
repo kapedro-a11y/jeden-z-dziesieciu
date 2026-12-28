@@ -80,7 +80,7 @@ async function tryJoin() {
 const on = {
   state(s) {
     if (!s) { if (state) { toast('Pokój został zamknięty.'); room = null; state = null; home(); } return; }
-    const mine = s.turn === room?.id && state && state.v !== s.v && (s.phase === 'ask' || s.phase === 'pick');
+    const mine = s.turn === room?.id && state && state.v !== s.v && !s.paused && (s.phase === 'ask' || s.phase === 'pick');
     state = s;
     if (mine) navigator.vibrate?.(120);
     if (room && s.host === room.id) store.set('deck', { seed: s.seed, cur: s.cur });
@@ -134,6 +134,7 @@ function lobby() {
 
 function card() {
   const s = state, my = s.turn === room.id, me = s.players[room.id], q = s.q && `<p class="soft small">${esc(s.q.k)}</p><p class="q">${esc(s.q.t)}</p>`;
+  if (s.paused) return `<h2>Przerwa</h2><p>Czas stoi, a pytanie jest zakryte. ${boss() ? 'Wznów grę, gdy wszyscy wrócą.' : 'Grę wznowi ' + name(bossId()) + '.'}</p>${boss() ? '<button class="go" data-act="resume">Wracamy do gry</button>' : ''}`;
   if (s.phase === 'intro') {
     const [h, t] = INTRO[s.stage](s);
     return `<h2>${h}</h2><p>${t}</p>${boss() ? '<button data-act="next">Zaczynajmy</button>' : ''}`;
@@ -165,7 +166,7 @@ function render() {
   let html;
   if (s.phase === 'lobby') html = lobby();
   else if (s.phase === 'end') html = finish();
-  else html = `<div class="card"><div class="bar">${s.dl ? '<i></i>' : ''}</div><div>${card()}</div></div>${pods(s.phase === 'pick' && s.turn === room.id ? pickable(s) : [])}${!s.players[room.id] ? '<p class="note">Oglądasz tę grę. Do następnej możesz dołączyć.</p>' : ''}`;
+  else html = `<div class="card"><div class="bar">${s.dl ? '<i></i>' : ''}</div><div>${card()}</div></div>${pods(!s.paused && s.phase === 'pick' && s.turn === room.id ? pickable(s) : [])}${boss() && !s.paused ? '<button id="pause">Zrób przerwę</button>' : ''}${!s.players[room.id] ? '<p class="note">Oglądasz tę grę. Do następnej możesz dołączyć.</p>' : ''}`;
   html = `<div class="stack">${top}${linked ? '' : '<p class="note">Brak połączenia. Łączę ponownie…</p>'}${html}</div>`;
   if (html === drawn && $('#quit')) return;
   // Zmiana u innych graczy nie może skasować tego, co właśnie wpisujesz.
@@ -186,6 +187,7 @@ function wire() {
   el('joinNow').onclick = tryJoin;
   el('start').onclick = () => send({ type: 'start', v: state.v });
   for (const k of ['time', 'final']) el(k).onchange = e => { saved[k] = +e.target.value; store.set('cfg', saved); send({ type: 'config', cfg: { [k]: +e.target.value } }); };
+  el('pause').onclick = () => send({ type: 'pause' }); // bez v: przerwa ma zadziałać także wtedy, gdy stan właśnie się zmienił
   el('share').onclick = async () => {
     const url = location.href;
     try { if (navigator.share) await navigator.share({ title: '1 z 10', text: 'Gramy w 1 z 10! Kod: ' + room.code, url }); else { await navigator.clipboard.writeText(url); toast('Link skopiowany.'); } } catch (e) { if (e.name !== 'AbortError') toast('Podaj kolegom kod ' + room.code + '.'); }

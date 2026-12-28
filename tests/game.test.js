@@ -82,3 +82,20 @@ test('uznana odpowiedź nie zabiera szansy', () => {
   s = reduce(s, { type: 'accept', id: 'p0' }, ctx); s = reduce(s, { type: 'next' }, ctx);
   assert.equal(s.players[who].c, 3);
 });
+
+test('przerwa zatrzymuje grę i oddaje pozostały czas', () => {
+  let { s, ctx } = setup(3);
+  s = reduce(s, { type: 'next' }, ctx);
+  const left = s.dl - 5000, who = s.turn;
+  s = reduce(s, { type: 'pause' }, { ...ctx, now: 5000 });
+  assert.equal(s.dl, null);
+  for (const a of [{ type: 'answer', id: who, given: 'tak' }, { type: 'timeout' }, { type: 'next' }, { type: 'pause' }]) assert.equal(reduce(s, a, { ...ctx, now: 1e9 }), null);
+  const back = reduce(s, { type: 'resume' }, { ...ctx, now: 1e6 });
+  assert.equal(back.dl, 1e6 + left); assert.equal(back.paused, undefined); assert.equal(back.q.t, s.q.t);
+  const gone = reduce(reduce(s, { type: 'leave', id: who }, ctx), { type: 'resume' }, { ...ctx, now: 1e6 });
+  assert.equal(gone.dl, 1e6 + 3000);
+  // Przerwa podczas narady nad odpowiedzią nie uruchamia zegara.
+  let d = reduce(back, { type: 'answer', id: who, given: 'nie' }, ctx);
+  d = reduce(reduce(d, { type: 'pause' }, ctx), { type: 'resume' }, ctx);
+  assert.equal(d.dl, null); assert(reduce(d, { type: 'accept' }, ctx));
+});
