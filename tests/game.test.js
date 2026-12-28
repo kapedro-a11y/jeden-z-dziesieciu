@@ -32,7 +32,7 @@ function setup(n, final = 20) {
   const ctx = { now: 0, rnd: Math.random, pick: () => ({ t: '?', a: ['tak'], k: 'x' }), check: g => g === 'tak' };
   let s = newGame('p0', 'P0', { time: 20, final }, { seed: 1, cur: 0 });
   for (let i = 1; i < n; i++) s = reduce(s, { type: 'join', id: 'p' + i, name: 'P' + i }, ctx);
-  return { ctx, s: reduce(s, { type: 'start' }, ctx) };
+  return { ctx, s: reduce(s, { type: 'start', id: 'p0' }, ctx) };
 }
 const step = (s, ctx, skill, quit = 0) => {
   const go = a => { const n = reduce(s, { v: s.v, ...a }, ctx); assert(n, JSON.stringify([a, s.phase, s.stage])); return n; };
@@ -98,4 +98,13 @@ test('przerwa zatrzymuje grę i oddaje pozostały czas', () => {
   let d = reduce(back, { type: 'answer', id: who, given: 'nie' }, ctx);
   d = reduce(reduce(d, { type: 'pause' }, ctx), { type: 'resume' }, ctx);
   assert.equal(d.dl, null); assert(reduce(d, { type: 'accept' }, ctx));
+});
+
+test('grę zaczyna tylko host', () => {
+  const ctx = { now: 1e9, rnd: Math.random };
+  const s = reduce(newGame('h', 'Host', { time: 20, final: 20 }, { seed: 1, cur: 0 }), { type: 'join', id: 'g', name: 'Gość' }, ctx);
+  for (const type of ['start', 'timeout', 'next']) assert.equal(reduce(s, { type, id: 'g' }, ctx), null);
+  assert.equal(reduce(s, { type: 'timeout', id: 'h' }, ctx), null);
+  assert.equal(reduce(s, { type: 'start', id: 'h' }, ctx).phase, 'intro');
+  assert.equal(reduce(s, { type: 'leave', id: 'h' }, ctx).host, 'g');
 });

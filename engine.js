@@ -43,7 +43,7 @@ export function reduce(old, a, ctx) {
       Object.assign(s.cfg, a.cfg);
       return s;
     case 'start':
-      if (s.phase !== 'lobby' || s.order.length < 2) return null;
+      if (s.phase !== 'lobby' || s.order.length < 2 || a.id !== s.host) return null; // zaczyna wyłącznie host
       s.size = s.order.length;
       for (let i = s.order.length - 1; i > 0; i--) { const j = Math.floor(ctx.rnd() * (i + 1)); [s.order[i], s.order[j]] = [s.order[j], s.order[i]]; }
       return stage(s, 1, ctx);

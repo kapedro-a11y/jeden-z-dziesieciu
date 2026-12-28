@@ -18,7 +18,8 @@ const linkCode = () => (location.hash.slice(1).toUpperCase().match(/^[A-Z]{4}$/)
 
 function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
 const name = id => esc(state.players[id]?.n ?? '?');
-const bossId = () => (here.includes(state.host) ? state.host : state.order.find(i => here.includes(i)));
+// W poczekalni rządzi tylko host, nawet gdy na chwilę zniknie (np. wysyła link). W trakcie gry zastępuje go następny obecny.
+const bossId = () => (state.phase === 'lobby' || here.includes(state.host) ? state.host : state.order.find(i => here.includes(i)));
 const boss = () => bossId() === room.id;
 
 const RULES = `<details><summary>Zasady</summary><ol>
