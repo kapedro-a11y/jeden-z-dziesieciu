@@ -3,7 +3,7 @@
 Teleturniej dla 2–10 osób, każdy na swoim telefonie. Prawie 800 pytań, bez kont i bez reklam.
 Projekt fanowski, niezwiązany z producentem programu.
 
-Bez Firebase działa trening z botami. Do gry przez internet potrzebna jest darmowa baza.
+Gra jest już podłączona do Firebase. Instrukcja poniżej przyda się przy zakładaniu własnej kopii.
 
 ## Podłączenie Firebase (plan Spark, bez karty)
 
@@ -12,7 +12,7 @@ Bez Firebase działa trening z botami. Do gry przez internet potrzebna jest darm
 3. **Realtime Database** (nie Firestore) → **Utwórz bazę** → region Belgia (`europe-west1`) → **tryb zablokowany**.
 4. W bazie otwórz zakładkę **Reguły**, wklej całą zawartość pliku [`database.rules.json`](database.rules.json) i kliknij **Opublikuj**.
 5. **Ustawienia projektu** (zębatka) → **Twoje aplikacje** → ikona `</>` → podaj nazwę, bez Hostingu. Skopiuj obiekt `firebaseConfig`.
-6. Wklej go w [`firebase-config.js`](firebase-config.js) w miejsce `null`. Musi zawierać pole `databaseURL`.
+6. Wklej go w [`firebase-config.js`](firebase-config.js) w miejsce obecnego. Musi zawierać pole `databaseURL`.
 
 Klucz `apiKey` w tym pliku jest z założenia jawny. Dostępu do bazy pilnują reguły.
 
